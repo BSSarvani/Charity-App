@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Charity App</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  background: #f3f4f6;
+}
+.container {
+  max-width: 600px;
+  margin: auto;
+  padding: 20px;
+  background: white;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  margin-top: 30px;
+  border-radius: 15px;
+  transition: background 0.5s ease;
+}
+.container.send {
+  background: linear-gradient(to right, #ffecd2, #fcb69f);
+}
+.container.receive {
+  background: linear-gradient(to right, #c2e9fb, #a1c4fd);
+}
+.container.collect {
+  background: linear-gradient(to right, #d4fc79, #96e6a1);
+}
+.container.history {
+  background: linear-gradient(to right, #fbc2eb, #a6c1ee);
+}
+.container.feedback {
+  background: linear-gradient(to right, #fddb92, #d1fdff);
+}
+.container.wallet {
+  background: linear-gradient(to right, #84fab0, #8fd3f4);
+}
+h2 {
+  text-align: center;
+}
+label {
+  display: block;
+  margin-top: 10px;
+  font-weight: bold;
+}
+input, select, textarea, button {
+  width: 100%;
+  padding: 10px;
+  margin-top: 5px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+button.option-button {
+  margin: 5px;
+  background-color: #f0f0f0;
+  border: none;
+  font-weight: bold;
+  padding: 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+button.option-button:hover {
+  background: #ddd;
+}
+#mainOptions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.rating {
+  display: flex;
+  gap: 5px;
+  margin-top: 10px;
+}
+.star {
+  font-size: 24px;
+  cursor: pointer;
+  color: #ccc;
+}
+.star.selected {
+  color: gold;
+}
+</style>
+</head>
+<body>
+  <div class="container" id="appContainer">
+    <h2>Charity App</h2>
+
+    <div id="mainOptions">
+      <button class="option-button" onclick="showSend()">SEND</button>
+      <button class="option-button" onclick="showReceive()">RECEIVE</button>
+      <button class="option-button" onclick="showCollect()">COLLECT</button>
+      <button class="option-button" onclick="showHistory()">HISTORY</button>
+      <button class="option-button" onclick="showFeedback()">FEEDBACK</button>
+      <button class="option-button" onclick="showWallet()">WALLET</button>
+    </div>
+
+    <div id="formArea"></div>
+  </div>
+
+<script>
+let donationHistory = [];
+let walletPoints = 0;
+
+function resetContainer() {
+  document.getElementById("appContainer").className = "container";
+  document.getElementById("formArea").innerHTML = "";
+}
+
+// SEND OPTION
+function showSend() {
+  resetContainer();
+  document.getElementById("appContainer").classList.add("send");
+  document.getElementById("formArea").innerHTML = `
+    <h3>Send Donation</h3>
+    <label>Choose Type:</label>
+    <select id="donationType" onchange="handleDonationType()">
+      <option value="">--Select--</option>
+      <option value="Food">Food</option>
+      <option value="Clothing">Clothing</option>
+      <option value="Other">Other</option>
+    </select>
+    <div id="otherDescription"></div>
+    <button onclick="previewSend()">Preview & Donate</button>
+  `;
+}
+
+function handleDonationType() {
+  const type = document.getElementById("donationType").value;
+  if (type === "Other") {
+    document.getElementById("otherDescription").innerHTML = `
+      <label>Description of Item:</label>
+      <textarea id="customDonation" placeholder="Describe your donation"></textarea>
+    `;
+  } else {
+    document.getElementById("otherDescription").innerHTML = "";
+  }
+}
+
+function previewSend() {
+  let type = document.getElementById("donationType").value;
+  let desc = "";
+  if (type === "Other") {
+    desc = document.getElementById("customDonation").value;
+  }
+  if (!type) {
+    alert("Please select a donation type.");
+    return;
+  }
+  donationHistory.push({ type: type, description: desc, date: new Date().toLocaleString() });
+  walletPoints += 10; // reward points
+  alert("Donation successful! +10 Social Points added to your wallet.");
+}
+
+// RECEIVE OPTION
+function showReceive() {
+  resetContainer();
+  document.getElementById("appContainer").classList.add("receive");
+  document.getElementById("formArea").innerHTML = `
+    <h3>Request Help</h3>
+    <label>Describe your requirement:</label>
+    <textarea placeholder="Enter your requirement here"></textarea>
+    <button>Submit Request</button>
+  `;
+}
+
+// COLLECT OPTION
+function showCollect() {
+  resetContainer();
+  document.getElementById("appContainer").classList.add("collect");
+  document.getElementById("formArea").innerHTML = `
+    <h3>Become a Delivery Partner</h3>
+    <label>Upload Driving License:</label>
+    <input type="file" id="licenseUpload" accept="image/*,application/pdf" />
+    <label>
+      <input type="checkbox" id="agreement" /> I agree to upload delivery proof photos after donation
+    </label>
+    <button onclick="registerPartner()">Register</button>
+  `;
+}
+
+function registerPartner() {
+  const license = document.getElementById("licenseUpload").value;
+  const agreement = document.getElementById("agreement").checked;
+  if (!license) {
+    alert("Please upload your Driving License before registering.");
+    return;
+  }
+  if (!agreement) {
+    alert("You must agree to upload delivery proof photos.");
+    return;
+  }
+  alert("Registration successful! You will be notified for collection tasks.");
+}
+
+// HISTORY OPTION
+function showHistory() {
+  resetContainer();
+  document.getElementById("appContainer").classList.add("history");
+  let historyHTML = "<h3>Donation History</h3>";
+  if (donationHistory.length === 0) {
+    historyHTML += "<p>No donations yet.</p>";
+  } else {
+    donationHistory.forEach((d, i) => {
+      historyHTML += `<p><b>${i+1}. ${d.type}</b> - ${d.description} <br><small>${d.date}</small></p>`;
+    });
+  }
+  document.getElementById("formArea").innerHTML = historyHTML;
+}
+
+// FEEDBACK OPTION
+function showFeedback() {
+  resetContainer();
+  document.getElementById("appContainer").classList.add("feedback");
+  document.getElementById("formArea").innerHTML = `
+    <h3>Feedback & Ratings</h3>
+    <label>Upload Photo Proof of Delivery:</label>
+    <input type="file" accept="image/*" />
+    <label>Rate Your Experience:</label>
+    <div class="rating">
+      <span class="star" onclick="rate(1)">★</span>
+      <span class="star" onclick="rate(2)">★</span>
+      <span class="star" onclick="rate(3)">★</span>
+      <span class="star" onclick="rate(4)">★</span>
+      <span class="star" onclick="rate(5)">★</span>
+    </div>
+    <textarea placeholder="Leave your feedback..."></textarea>
+    <button>Submit Feedback</button>
+  `;
+}
+
+function rate(stars) {
+  let allStars = document.querySelectorAll(".star");
+  allStars.forEach((s, i) => {
+    s.classList.toggle("selected", i < stars);
+  });
+  alert("You rated " + stars + " stars.");
+}
+
+// WALLET OPTION
+function showWallet() {
+  resetContainer();
+  document.getElementById("appContainer").classList.add("wallet");
+  document.getElementById("formArea").innerHTML = `
+    <h3>Wallet & Rewards</h3>
+    <p>Your Social Points: <b>${walletPoints}</b></p>
+    <p>Earn points by donating items. 1 donation = +10 points</p>
+    <p><b>Government/NGO Integration:</b> Soon, points can be redeemed for certificates or tax benefits under CSR schemes.</p>
+  `;
+}
+</script>
+</body>
+</html>
